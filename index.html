@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Micro CRISPR — Reprogramming Biology</title>
+    <link rel="preconnect" href="https://www.microcrispr.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,ital,wght@6..96,1,400&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      html { background: #071d36; }
+      body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #071d36; }
+      .hero-shell { height: 180vh; position: relative; }
+      .hero { position: sticky; top: 0; min-height: 100svh; height: 100vh; overflow: hidden; isolation: isolate; background: #071d36; }
+      .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(1, 15, 36, .18); pointer-events: none; }
+      .hero-video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+      .site-header { position: absolute; inset: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; padding: 22px clamp(28px, 5vw, 74px); }
+      .brand { display: block; width: clamp(175px, 16vw, 270px); line-height: 0; opacity: 0; transform: translateY(-14px); }
+      .brand img { display: block; width: 100%; height: auto; }
+      .menu { width: 43px; display: grid; gap: 8px; padding: 2px 0; background: transparent; border: 0; cursor: pointer; opacity: 0; transform: translateY(-14px); }
+      .menu i { display: block; height: 2px; background: #fff; }
+      .hero.is-loaded .brand { animation: header-in 720ms cubic-bezier(.2,.8,.2,1) 100ms forwards; }
+      .hero.is-loaded .menu { animation: header-in 720ms cubic-bezier(.2,.8,.2,1) 240ms forwards; }
+      @keyframes header-in { to { opacity: 1; transform: translateY(0); } }
+      .nav-panel { position: fixed; inset: 0; z-index: 10; display: grid; align-content: center; padding: clamp(110px, 15vh, 180px) clamp(28px, 5vw, 74px) 42px; background: rgba(3, 15, 35, .97); opacity: 0; pointer-events: none; transition: opacity 360ms ease; }
+      .nav-panel.is-open { opacity: 1; pointer-events: auto; }
+      .nav-panel .nav-label { margin: 0 0 22px; color: #7ee9f0; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+      .nav-panel ul { display: grid; gap: clamp(16px, 2.2vh, 28px); padding: 0; margin: 0; list-style: none; }
+      .nav-panel a { display: inline-block; color: white; font-family: Manrope, Arial, Helvetica, sans-serif; font-size: clamp(36px, 5vw, 76px); font-weight: 700; letter-spacing: -.07em; line-height: 1.05; text-decoration: none; transition: color 180ms ease, transform 180ms ease; }
+      .nav-panel a:hover, .nav-panel a:focus-visible { color: #e88eea; transform: translateX(10px); outline: none; }
+      .site-header { z-index: 11; }
+      .hero.menu-open .menu { animation: none; opacity: 1; transform: none; }
+      .hero.menu-open .menu i:nth-child(1) { transform: translateY(10px) rotate(45deg); }
+      .hero.menu-open .menu i:nth-child(2) { opacity: 0; }
+      .hero.menu-open .menu i:nth-child(3) { transform: translateY(-10px) rotate(-45deg); }
+      .menu i { transition: transform 240ms ease, opacity 180ms ease; }
+      .hero-copy { position: absolute; top: 50%; left: 50%; width: min(980px, calc(100% - 40px)); transform: translate(-50%, -50%); text-align: center; color: white; }
+      .headline { position: relative; margin: 0; height: 1.08em; font-size: clamp(48px, 8vw, 98px); line-height: 1; letter-spacing: -.055em; }
+      .headline > span { position: absolute; inset: 0; display: block; opacity: 0; text-align: center; white-space: nowrap; transform: translateY(28px); transition: opacity 560ms ease, transform 680ms cubic-bezier(.2,.8,.2,1); }
+      .headline em { font-family: 'Bodoni Moda', Didot, 'Bodoni 72', Georgia, serif; font-size: 1.13em; font-style: italic; font-weight: 400; letter-spacing: -.075em; }
+      .headline strong { font-family: Manrope, Arial, Helvetica, sans-serif; font-weight: 800; letter-spacing: -.075em; }
+      .hero.is-revealed .headline .first { opacity: 1; transform: translateY(0); }
+      .hero.is-shifted .headline .first { opacity: 0; transform: translateY(-24px); }
+      .hero.is-revealed.is-shifted .headline .second { opacity: 1; transform: translateY(0); transition-delay: 260ms; }
+      .supporting { margin: 27px auto 0; max-width: 850px; font-size: clamp(20px, 3vw, 35px); line-height: 1.3; font-weight: 400; transition: opacity 380ms ease, transform 500ms ease; }
+      .hero.is-shifted .supporting { opacity: .18; transform: translateY(12px); }
+      .scroll-cue { position: absolute; bottom: 27px; left: 50%; width: 24px; height: 35px; transform: translateX(-50%); border-bottom: 2px solid rgba(255,255,255,.75); border-right: 2px solid rgba(255,255,255,.75); rotate: 45deg; animation: nudge 1.8s infinite ease-in-out; }
+      @keyframes nudge { 50% { translate: 0 8px; opacity: .55; } }
+      .premise { min-height: 100svh; padding: clamp(90px, 13vh, 190px) clamp(28px, 5vw, 74px) 44px; background: #fff; color: #050505; }
+      .premise-inner { max-width: 1430px; margin: 0 auto; }
+      .intro-section { min-height: 100svh; padding: clamp(90px, 18vh, 200px) clamp(28px, 5vw, 74px) clamp(70px, 10vh, 130px); background: #fff; color: #050505; }
+      .intro-section .eyebrow { width: 57px; margin-bottom: clamp(52px, 8vh, 120px); }
+      .intro-title { max-width: 1100px; margin: 0; font-family: Manrope, Arial, Helvetica, sans-serif; font-size: clamp(52px, 7.25vw, 112px); font-weight: 800; letter-spacing: -.08em; line-height: 1.16; }
+      .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(58px, 10vh, 130px); }
+      .stat { min-height: 168px; padding: 0 clamp(20px, 2vw, 38px); border-left: 1px solid #171717; }
+      .stat:first-child { padding-left: 0; border-left: 0; }
+      .stat-number { display: block; font-family: Manrope, Arial, Helvetica, sans-serif; font-size: clamp(56px, 5vw, 92px); font-weight: 800; letter-spacing: -.08em; line-height: .92; }
+      .stat-label { display: block; margin-top: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(11px, 1vw, 16px); font-weight: 700; letter-spacing: .15em; line-height: 1.15; text-transform: uppercase; }
+      .eyebrow { width: min(100%, 424px); margin: 0 0 clamp(58px, 9vh, 128px); padding-bottom: 18px; border-bottom: 1px solid #8e8e8e; font-family: Manrope, Arial, Helvetica, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: .19em; line-height: 1; text-transform: uppercase; }
+      .premise h2 { max-width: 1130px; margin: 0; font-family: Manrope, Arial, Helvetica, sans-serif; font-size: clamp(54px, 8vw, 126px); font-weight: 800; letter-spacing: -.075em; line-height: .98; }
+      .premise-copy { max-width: 1020px; margin: clamp(54px, 8vh, 94px) 0 clamp(115px, 18vh, 240px); font-size: clamp(22px, 2.1vw, 32px); letter-spacing: -.035em; line-height: 1.32; }
+      .premise-rule { border: 0; border-top: 1px solid #111; margin: 0; }
+      .site-footer { position: relative; min-height: min(92vh, 960px); overflow: hidden; padding: clamp(72px, 6.8vw, 130px) clamp(28px, 5vw, 74px) clamp(48px, 4vw, 78px); background: #000; color: #fff; }
+      .site-footer::before { content: ''; position: absolute; inset: 0; background: #000; }
+      .site-footer::after { content: 'MICRO\A CRISPR'; position: absolute; inset: 8% 0 auto; color: rgba(255,255,255,.055); font-family: Manrope, Arial, sans-serif; font-size: clamp(104px, 22.5vw, 435px); font-weight: 800; letter-spacing: -.1em; line-height: .72; text-align: center; white-space: pre; }
+      .footer-inner { position: relative; z-index: 1; display: flex; min-height: inherit; max-width: 1688px; margin: 0 auto; flex-direction: column; justify-content: space-between; }
+      .footer-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 42px; padding-bottom: clamp(48px, 5.2vw, 100px); border-bottom: 1px solid rgba(255,255,255,.72); }
+      .footer-intro { max-width: 520px; }
+      .footer-kicker, .footer-column h3, .copyright { margin: 0; color: rgba(255,255,255,.63); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+      .footer-logo { display: block; width: min(620px, 68vw); margin: 22px 0; }
+      .footer-logo img { display: block; width: 100%; height: auto; }
+      .footer-intro > p:last-child { max-width: 490px; margin: 0; color: rgba(255,255,255,.82); font-size: 17px; line-height: 1.55; }
+      .partner-link { display: inline-flex; align-items: center; gap: 14px; padding: 17px 23px; border: 1px solid #fff; color: #fff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-decoration: none; text-transform: uppercase; transition: background 180ms ease, color 180ms ease; }
+      .partner-link::after { content: '→'; font-size: 18px; line-height: 0; }
+      .partner-link:hover { background: #fff; color: #06182f; }
+      .footer-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; padding: clamp(52px, 4.8vw, 92px) 0; }
+      .footer-column h3 { margin-bottom: 24px; }
+      .footer-column ul { display: grid; gap: 15px; padding: 0; margin: 0; list-style: none; }
+      .footer-column a { color: #fff; font-size: 15px; text-decoration: none; transition: opacity 180ms ease; }
+      .footer-column a:hover { opacity: .58; }
+      .footer-bottom { display: flex; align-items: end; justify-content: space-between; gap: 28px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,.72); color: rgba(255,255,255,.72); font-size: 12px; line-height: 1.5; }
+      .footer-disclaimer { max-width: 770px; }
+      .footer-disclaimer p { margin: 0 0 8px; }
+      .contact-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .contact-panel { min-height: min(56vw, 535px); padding: clamp(46px, 6vw, 118px) clamp(28px, 5vw, 74px); }
+      .contact-panel.careers { background: #000; color: #fff; }
+      .contact-panel.partnership { background: #fff; color: #050505; }
+      .panel-kicker { margin: 0; padding-bottom: 18px; border-bottom: 1px solid currentColor; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+      .contact-panel h2 { max-width: 710px; margin: clamp(45px, 6vw, 96px) 0 clamp(38px, 5vw, 74px); font-family: Manrope, Arial, Helvetica, sans-serif; font-size: clamp(38px, 4.25vw, 72px); font-weight: 800; letter-spacing: -.075em; line-height: 1.03; }
+      .panel-link { display: inline-flex; align-items: center; gap: 12px; padding: 14px 20px; border: 1px solid currentColor; color: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-decoration: none; text-transform: uppercase; transition: background 180ms ease, color 180ms ease; }
+      .panel-link::after { content: '+'; font-size: 15px; line-height: 1; }
+      .careers .panel-link:hover { background: #fff; color: #000; }
+      .partnership .panel-link { background: #050505; color: #fff; }
+      .partnership .panel-link:hover { background: #fff; color: #050505; }
+      .nuvo-section { padding: clamp(90px, 10vw, 160px) clamp(28px, 5vw, 74px) clamp(82px, 9vw, 142px); background: #000; color: #fff; }
+      .nuvo-kicker { width: 112px; margin: 0 0 clamp(48px, 7vw, 92px); padding-bottom: 17px; border-bottom: 2px solid rgba(255,255,255,.75); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+      .nuvo-title { max-width: 790px; margin: 0; font-family: Manrope, Arial, Helvetica, sans-serif; font-size: clamp(48px, 5vw, 82px); font-weight: 800; letter-spacing: -.075em; line-height: .99; }
+      .nuvo-intro { max-width: 790px; margin: 38px 0 clamp(58px, 7vw, 106px); color: rgba(255,255,255,.84); font-size: clamp(18px, 1.42vw, 23px); letter-spacing: -.03em; line-height: 1.48; }
+      .nuvo-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid rgba(255,255,255,.75); }
+      .nuvo-card { min-height: 366px; padding: clamp(36px, 3vw, 56px) clamp(28px, 2vw, 38px); }
+      .nuvo-card + .nuvo-card { border-left: 1px solid rgba(255,255,255,.75); }
+      .nuvo-icon { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgba(255,255,255,.8); }
+      .nuvo-icon svg { width: 22px; height: 22px; fill: none; stroke: white; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }
+      .nuvo-card h3 { margin: 28px 0 3px; font-family: Manrope, Arial, Helvetica, sans-serif; font-size: clamp(28px, 2vw, 38px); font-weight: 700; letter-spacing: -.065em; }
+      .nuvo-card > p { margin: 0; color: rgba(255,255,255,.8); font-size: 16px; }
+      .nuvo-card ul { display: grid; gap: 14px; padding: 0; margin: 30px 0 0; list-style: none; color: rgba(255,255,255,.8); font-size: 16px; line-height: 1.4; }
+      .nuvo-card li { position: relative; padding-left: 20px; }
+      .nuvo-card li::before { content: ''; position: absolute; top: .45em; left: 0; width: 7px; height: 7px; background: #fff; }
+      .history-section { padding: clamp(90px, 10vw, 164px) clamp(28px, 5vw, 74px) clamp(78px, 8vw, 138px); background: #fff; color: #050505; }
+      .history-kicker { width: 86px; margin: 0 0 clamp(48px, 6vw, 90px); padding-bottom: 17px; border-bottom: 2px solid #111; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+      .history-title { max-width: 780px; margin: 0 0 clamp(48px, 6vw, 96px); font-family: Manrope, Arial, Helvetica, sans-serif; font-size: clamp(48px, 5vw, 82px); font-weight: 800; letter-spacing: -.075em; line-height: .99; }
+      .history-table { border-top: 1px solid #333; }
+      .history-row { display: grid; grid-template-columns: 150px 240px minmax(0, 1fr); align-items: center; gap: 24px; min-height: 89px; border-bottom: 1px solid #555; }
+      .history-number { font-family: Manrope, Arial, Helvetica, sans-serif; font-size: clamp(34px, 2.5vw, 49px); font-weight: 800; letter-spacing: -.075em; }
+      .history-label { font-family: Manrope, Arial, Helvetica, sans-serif; font-size: clamp(16px, 1.2vw, 20px); font-weight: 700; letter-spacing: -.045em; }
+      .history-detail { font-size: clamp(14px, 1.04vw, 17px); letter-spacing: -.035em; line-height: 1.35; }
+      .practice-section { padding: clamp(90px, 10vw, 164px) clamp(28px, 5vw, 74px) clamp(78px, 9vw, 140px); background: #fff; color: #050505; }
+      .practice-kicker { width: 178px; margin: 0 0 clamp(48px, 6vw, 90px); padding-bottom: 17px; border-bottom: 2px solid #111; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+      .practice-title { max-width: 730px; margin: 0; font-family: Manrope, Arial, Helvetica, sans-serif; font-size: clamp(48px, 5vw, 82px); font-weight: 800; letter-spacing: -.075em; line-height: .99; }
+      .practice-intro { max-width: 780px; margin: 38px 0 28px; font-size: clamp(18px, 1.4vw, 23px); letter-spacing: -.035em; line-height: 1.48; }
+      .practice-table { border: 1px solid #333; }
+      .practice-table-head, .practice-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .practice-table-head { min-height: 50px; border-bottom: 1px solid #333; }
+      .practice-table-head span { display: flex; align-items: center; padding: 0 26px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+      .practice-table-head span + span { background: #000; color: #fff; border-left: 1px solid #333; }
+      .practice-row + .practice-row { border-top: 1px solid #555; }
+      .practice-cell { min-height: 96px; padding: 24px 26px; }
+      .practice-cell + .practice-cell { border-left: 1px solid #555; }
+      .practice-cell h3 { margin: 0 0 5px; font-family: Manrope, Arial, Helvetica, sans-serif; font-size: clamp(16px, 1.18vw, 20px); font-weight: 700; letter-spacing: -.045em; }
+      .practice-cell p { margin: 0; color: rgba(0,0,0,.76); font-size: clamp(14px, 1.03vw, 17px); letter-spacing: -.035em; line-height: 1.35; }
+      @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 0; } .stat { min-height: 116px; padding: 0 18px; } .stat:nth-child(3) { padding-left: 0; border-left: 0; } .practice-table-head, .practice-row { grid-template-columns: 1fr; } .practice-table-head span { min-height: 45px; } .practice-table-head span + span { border-top: 1px solid #333; border-left: 0; } .practice-cell { min-height: auto; padding: 20px; } .practice-cell + .practice-cell { border-top: 1px solid #555; border-left: 0; } .nuvo-cards { grid-template-columns: 1fr; } .nuvo-card + .nuvo-card { border-top: 1px solid rgba(255,255,255,.75); border-left: 0; } .history-row { grid-template-columns: 82px 1fr; gap: 8px 20px; padding: 18px 0; } .history-detail { grid-column: 2; } .contact-panels { grid-template-columns: 1fr; } .contact-panel { min-height: 440px; } .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } .footer-bottom { display: block; } .copyright { display: block; margin-top: 24px; } }
+      @media (max-width: 640px) { .site-header { padding: 18px clamp(28px, 5vw, 74px); } .brand { width: 172px; } .hero-video { object-position: 57% center; } .headline { height: 2em; font-size: clamp(38px, 12vw, 52px); } .headline span { line-height: .96; white-space: normal; } }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } .brand, .menu { opacity: 1; transform: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="hero-shell" id="hero-shell">
+      <section class="hero" id="hero" aria-label="Micro CRISPR introduction">
+        <video class="hero-video" autoplay muted loop playsinline poster="https://www.microcrispr.com/images/home/hero-dna-blur-bg.jpg">
+          <source src="https://www.microcrispr.com/images/hero-dna-pink.mp4" type="video/mp4" />
+        </video>
+        <header class="site-header">
+          <a class="brand" href="#hero" aria-label="Micro CRISPR home"><img src="Microcrispr Logo.svg" alt="Micro CRISPR" /></a>
+          <button class="menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-navigation"><i></i><i></i><i></i></button>
+        </header>
+        <nav class="nav-panel" id="site-navigation" aria-label="Primary navigation" aria-hidden="true">
+          <p class="nav-label">Micro CRISPR</p>
+          <ul>
+            <li><a href="#approach">Our Approach</a></li>
+            <li><a href="#pipeline">Pipeline</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#careers">Careers</a></li>
+          </ul>
+        </nav>
+        <div class="hero-copy">
+          <h1 class="headline" aria-live="polite">
+            <span class="first"><em>Reprogramming</em>&nbsp;<strong>Biology</strong></span>
+            <span class="second"><em>Redesigning</em>&nbsp;<strong>Life</strong></span>
+          </h1>
+        </div>
+        <a class="scroll-cue" href="#intro" aria-label="Scroll to next section"></a>
+      </section>
+    </div>
+    <section class="intro-section" id="intro" aria-labelledby="intro-title">
+      <p class="eyebrow">Intro</p>
+      <h2 class="intro-title" id="intro-title">A Global Foundry For<br />Innovative Medicines.</h2>
+      <div class="stats" aria-label="Micro CRISPR statistics">
+        <div class="stat"><span class="stat-number" data-count="6">0</span><span class="stat-label">Modalities</span></div>
+        <div class="stat"><span class="stat-number" data-count="30">0</span><span class="stat-label">Programs</span></div>
+        <div class="stat"><span class="stat-number" data-count="24" data-suffix="mo">0</span><span class="stat-label">First Phase I</span></div>
+        <div class="stat"><span class="stat-number" data-count="400" data-suffix="+">0</span><span class="stat-label">Scientists</span></div>
+      </div>
+    </section>
+    <section class="premise" id="approach" aria-labelledby="premise-title">
+      <div class="premise-inner">
+        <p class="eyebrow">The Premise</p>
+        <h2 id="premise-title">Right Technology,<br />Right Disease</h2>
+        <p class="premise-copy">Biology defines the problem. Disease selects the modality. No one-size-fits-all.<br />At Micro CRISPR every program is deliberately matched to the right<br class="desktop-break" /> technology to maximize clinical outcomes.</p>
+        <hr class="premise-rule" />
+      </div>
+    </section>
+    <section class="practice-section" id="practice" aria-labelledby="practice-title">
+      <p class="practice-kicker">Our Approach</p>
+      <h2 class="practice-title" id="practice-title">Disease first.<br />In Practice.</h2>
+      <p class="practice-intro">A single-technology company has to believe its technology is the answer.<br />We don’t carry that constraint.</p>
+      <div class="practice-table">
+        <div class="practice-table-head"><span>Industry default</span><span>Micro CRISPR</span></div>
+        <div class="practice-row"><div class="practice-cell"><h3>One technology, many diseases</h3><p>The portfolio is bounded by the platform.</p></div><div class="practice-cell"><h3>Six modalities, one process</h3><p>Cell, gene, RNA, delivery, biologics, small molecules — all in-house.</p></div></div>
+        <div class="practice-row"><div class="practice-cell"><h3>The platform sets the pipeline</h3><p>Targets chosen for tractability.</p></div><div class="practice-cell"><h3>Evidence selects the lever</h3><p>Mechanism follows pathophysiology. Nothing is assigned by convenience.</p></div></div>
+        <div class="practice-row"><div class="practice-cell"><h3>Fit is approximate</h3><p>Some diseases get the tool that exists.</p></div><div class="practice-cell"><h3>Fit lowers risk</h3><p>Mechanism matched to biology raises confidence before the clinic.</p></div></div>
+        <div class="practice-row"><div class="practice-cell"><h3>Brittle when expanding</h3><p>A new indication means a new company.</p></div><div class="practice-cell"><h3>A shared data layer</h3><p>Delivery learnings from RNA feed gene editing — one account.</p></div></div>
+      </div>
+    </section>
+    <section class="nuvo-section" id="nuvo" aria-labelledby="nuvo-title">
+      <p class="nuvo-kicker">Nuvo Labs</p>
+      <h2 class="nuvo-title" id="nuvo-title">Computational<br />layer highlights</h2>
+      <p class="nuvo-intro">Two platforms feed the same decision process: one finds the target, the other<br />designs the molecule. 15+ pipeline programs originate here.</p>
+      <div class="nuvo-cards">
+        <article class="nuvo-card">
+          <div class="nuvo-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-4 8a2 2 0 0 0 1.8 3h8.4a2 2 0 0 0 1.8-3l-4-8V3"/><path d="M8.5 15h7"/></svg></div>
+          <h3>NuMol</h3>
+          <p>Small-molecule design</p>
+          <ul><li>Generative models propose novel compounds against the target.</li><li>ADMET, potency and selectivity scored together.</li><li>Synthesis routes ranked by feasibility and cost.</li><li>Hundreds of thousands of virtual compounds screened.</li></ul>
+        </article>
+        <article class="nuvo-card">
+          <div class="nuvo-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"/><circle cx="16" cy="6" r="2"/><circle cx="17" cy="17" r="2"/><path d="m8 11 6-4M8 13l7 3"/></svg></div>
+          <h3>NuDiscovery</h3>
+          <p>Target and biomarker discovery</p>
+          <ul><li>Literature, clinical and multi-omic datasets in one view.</li><li>Gene and pathway networks surface novel mechanisms.</li><li>Novel targets ranked by the biology that argues for them.</li><li>Predictive and prognostic signatures for patient selection.</li></ul>
+        </article>
+      </div>
+    </section>
+    <section class="history-section" id="history" aria-labelledby="history-title">
+      <p class="history-kicker">History</p>
+      <h2 class="history-title" id="history-title">Four years old.<br />Built for the future<br />of biology.</h2>
+      <div class="history-table" role="list">
+        <div class="history-row" role="listitem"><span class="history-number">600+</span><span class="history-label">People</span><span class="history-detail">Across research, development, manufacturing and clinical operations.</span></div>
+        <div class="history-row" role="listitem"><span class="history-number">400+</span><span class="history-label">R&amp;D scientists</span><span class="history-detail">Including more than 80 PhDs across the six modalities.</span></div>
+        <div class="history-row" role="listitem"><span class="history-number">75+</span><span class="history-label">Patents filed</span><span class="history-detail">Covering constructs, delivery chemistry and computational methods.</span></div>
+        <div class="history-row" role="listitem"><span class="history-number">2</span><span class="history-label">Clinical-stage assets</span><span class="history-detail">With four more programs in IND-enabling work.</span></div>
+        <div class="history-row" role="listitem"><span class="history-number">4</span><span class="history-label">Regulatory frameworks</span><span class="history-detail">Quality systems built to FDA, EMA, MHRA and PMDA expectations.</span></div>
+      </div>
+    </section>
+    <section class="contact-panels" aria-label="Careers and partnership">
+      <article class="contact-panel careers" id="careers">
+        <p class="panel-kicker">Careers</p>
+        <h2>Building the future of<br />human health together</h2>
+        <a class="panel-link" href="#open-roles">Open roles</a>
+      </article>
+      <article class="contact-panel partnership" id="partner">
+        <p class="panel-kicker">Partnership</p>
+        <h2>A Platform, open for<br />collaboration.</h2>
+        <a class="panel-link" href="#conversation">Start a conversation</a>
+      </article>
+    </section>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div class="footer-intro">
+            <p class="footer-kicker">A Global Foundry</p>
+            <a class="footer-logo" href="#hero" aria-label="Micro CRISPR home"><img src="Microcrispr Logo.svg" alt="Micro CRISPR" /></a>
+            <p>A global foundry for innovative medicines. Valsad, Gujarat, India.</p>
+          </div>
+          <a class="partner-link" href="#partner">Partner with us</a>
+        </div>
+        <div class="footer-links">
+          <section class="footer-column"><h3>Science</h3><ul><li><a href="#pipeline">Pipeline</a></li><li><a href="#modalities">Platforms</a></li><li><a href="#nuvo">Nuvo Labs</a></li><li><a href="#publications">Publications</a></li></ul></section>
+          <section class="footer-column"><h3>Company</h3><ul><li><a href="#about">About</a></li><li><a href="#leadership">Leadership</a></li><li><a href="#manufacturing">Manufacturing</a></li><li><a href="#newsroom">Newsroom</a></li></ul></section>
+          <section class="footer-column"><h3>Contact</h3><ul><li><a href="#partner">Partnering</a></li><li><a href="#careers">Careers</a></li><li><a href="#adverse-event">Report an adverse event</a></li><li><a href="#medical-information">Medical information</a></li></ul></section>
+          <section class="footer-column"><h3>Legal</h3><ul><li><a href="#privacy">Privacy Policy</a></li><li><a href="#terms">Terms of Service</a></li><li><a href="#cookies">Cookie Policy</a></li><li><a href="#quality">Quality &amp; Compliance</a></li></ul></section>
+        </div>
+        <div class="footer-bottom">
+          <div class="footer-disclaimer"><p>Investigational products. Every program described on this site is investigational. None has been approved by any regulatory authority for the uses discussed.</p><p>This site does not provide medical advice. If you are a patient or caregiver, speak to a qualified healthcare professional.</p></div>
+          <span class="copyright">© 2026 Micro CRISPR Private Limited</span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const hero = document.getElementById('hero');
+      const shell = document.getElementById('hero-shell');
+      const menu = document.querySelector('.menu');
+      const navigation = document.getElementById('site-navigation');
+      const heroVideo = document.querySelector('.hero-video');
+      let lastScrollPosition = scrollY;
+      let videoStopTimer;
+      let reverseFrame;
+      let reversing = false;
+      let reverseLastTime = 0;
+      const setHeroState = () => {
+        const range = shell.offsetHeight - innerHeight;
+        hero.classList.toggle('is-revealed', scrollY > 18);
+        hero.classList.toggle('is-shifted', scrollY > Math.max(150, range * .26));
+      };
+      const stopReverse = () => {
+        reversing = false;
+        cancelAnimationFrame(reverseFrame);
+      };
+      const playReverse = () => {
+        heroVideo.pause();
+        if (reversing) return;
+        reversing = true;
+        reverseLastTime = performance.now();
+        const reverseStep = (now) => {
+          if (!reversing) return;
+          const elapsed = (now - reverseLastTime) / 1000;
+          reverseLastTime = now;
+          heroVideo.currentTime = Math.max(0, heroVideo.currentTime - elapsed * 1.1);
+          if (heroVideo.currentTime > 0) reverseFrame = requestAnimationFrame(reverseStep);
+          else reversing = false;
+        };
+        reverseFrame = requestAnimationFrame(reverseStep);
+      };
+      const controlVideo = () => {
+        const scrollingDown = scrollY > lastScrollPosition;
+        const insideHero = scrollY > 18 && scrollY < shell.offsetHeight - innerHeight;
+        clearTimeout(videoStopTimer);
+        if (scrollingDown && insideHero) {
+          stopReverse();
+          heroVideo.play().catch(() => {});
+          videoStopTimer = setTimeout(() => heroVideo.pause(), 180);
+        } else if (!scrollingDown && insideHero) {
+          heroVideo.pause();
+          playReverse();
+          videoStopTimer = setTimeout(stopReverse, 180);
+        } else {
+          heroVideo.pause();
+          stopReverse();
+        }
+        lastScrollPosition = scrollY;
+      };
+      heroVideo.pause();
+      addEventListener('scroll', () => { setHeroState(); controlVideo(); }, { passive: true });
+      addEventListener('resize', setHeroState);
+      setHeroState();
+      requestAnimationFrame(() => hero.classList.add('is-loaded'));
+      menu.addEventListener('click', () => {
+        const open = !navigation.classList.contains('is-open');
+        navigation.classList.toggle('is-open', open);
+        hero.classList.toggle('menu-open', open);
+        menu.setAttribute('aria-expanded', String(open));
+        menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+        navigation.setAttribute('aria-hidden', String(!open));
+      });
+      const countUp = (element) => {
+        const target = Number(element.dataset.count);
+        const suffix = element.dataset.suffix || '';
+        const duration = 1150;
+        const started = performance.now();
+        const update = (now) => {
+          const progress = Math.min((now - started) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          element.textContent = Math.round(target * eased) + suffix;
+          if (progress < 1) requestAnimationFrame(update);
+        };
+        requestAnimationFrame(update);
+      };
+      const stats = document.querySelector('.stats');
+      const statsObserver = new IntersectionObserver((entries, observer) => {
+        if (!entries[0].isIntersecting) return;
+        stats.querySelectorAll('[data-count]').forEach(countUp);
+        observer.unobserve(stats);
+      }, { threshold: .5 });
+      statsObserver.observe(stats);
+    </script>
+  </body>
+</html>
